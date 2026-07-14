@@ -109,9 +109,10 @@ export async function addOrderItem(
   await db.insert(orderItems).values({
     id: itemId,
     orderId,
-    productId: data.productId,
+    materialId: data.productId,
     quantity: data.quantity,
     unitPrice: data.unitPrice,
+    subtotal: (parseFloat(data.unitPrice) * data.quantity).toFixed(2),
     customizations: data.customizations || {},
   })
 

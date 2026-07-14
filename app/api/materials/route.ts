@@ -41,17 +41,14 @@ export async function POST(req: NextRequest) {
       materialType,
       description,
       basePrice,
-      designPrice,
-      printPrice,
-      cutPrice,
       minimumQuantity,
-      maximumQuantity,
+      specifications,
       sizes = [],
       finishings = [],
     } = body
 
     // Validate required fields
-    if (!businessId || !name || !category || !materialType || !minimumQuantity) {
+    if (!businessId || !name || !category) {
       return NextResponse.json(
         { error: 'Missing required fields' },
         { status: 400 }
@@ -69,12 +66,8 @@ export async function POST(req: NextRequest) {
         category,
         description: description || null,
         basePrice: (basePrice || '0').toString(),
-        designPrice: designPrice ? designPrice.toString() : null,
-        printPrice: printPrice ? printPrice.toString() : null,
-        cutPrice: cutPrice ? cutPrice.toString() : null,
-        minimumQuantity,
-        maximumQuantity: maximumQuantity || null,
-        specifications: materialType ? { materialType } : null,
+        minimumQuantity: minimumQuantity || 1,
+        specifications: specifications ?? (materialType ? { materialType } : null),
         active: true,
         createdAt: new Date(),
         updatedAt: new Date(),

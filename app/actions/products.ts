@@ -43,14 +43,10 @@ export async function createProduct(
     businessId,
     name: data.name,
     category: data.category,
-    materialType: data.category,
     description: data.description || null,
     basePrice: data.basePrice,
     minimumQuantity: 1,
-    maximumQuantity: null,
-    isActive: true,
-    createdAt: new Date(),
-    updatedAt: new Date(),
+    active: true,
   })
 
   revalidatePath(`/dashboard/${businessId}/products`)

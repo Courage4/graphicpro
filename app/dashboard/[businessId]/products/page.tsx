@@ -1,10 +1,10 @@
-import { getProducts } from '@/app/actions/products'
 import { db } from '@/lib/db'
-import { businessSettings } from '@/lib/db/schema'
+import { printMaterials } from '@/lib/db/schema'
 import { eq } from 'drizzle-orm'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import Link from 'next/link'
+import { getCachedSettings } from '@/lib/cache'
 
 export default async function ProductsPage({
   params,
@@ -12,14 +12,11 @@ export default async function ProductsPage({
   params: Promise<{ businessId: string }>
 }) {
   const { businessId } = await params
-  const products = await getProducts(businessId)
-  
-  // Get business settings for currency
-  const settings = await db
-    .select()
-    .from(businessSettings)
-    .where(eq(businessSettings.businessId, businessId))
-    .then((rows) => rows[0])
+
+  const [products, settings] = await Promise.all([
+    db.select().from(printMaterials).where(eq(printMaterials.businessId, businessId)),
+    getCachedSettings(businessId),
+  ])
 
   const currency = settings?.currency || 'GHS'
 
@@ -50,50 +47,54 @@ export default async function ProductsPage({
           </Link>
         </Card>
       ) : (
-        <div className="grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 px-4 sm:px-0">
+        <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 px-4 sm:px-0">
           {products.map((product) => (
             <Link
               key={product.id}
               href={`/dashboard/${businessId}/products/${product.id}`}
             >
-              <Card className="p-4 sm:p-6 hover:border-primary hover:shadow-lg transition-all cursor-pointer h-full group">
-                <div className="flex items-start justify-between mb-3">
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-lg bg-gradient-to-br from-primary/20 via-accent/20 to-secondary/20 flex items-center justify-center text-3xl sm:text-4xl group-hover:scale-110 transition-transform">
+              <Card className="p-3 hover:border-primary hover:shadow-lg transition-all cursor-pointer h-full group">
+                <div className="flex items-start justify-between mb-2">
+                  <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-primary/20 via-accent/20 to-secondary/20 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
                     🖨️
                   </div>
-                  <div className={`px-2 py-1 rounded-full text-xs font-semibold ${
-                    product.isActive 
-                      ? 'bg-green-500/10 text-green-600' 
+                  <div className={`px-1.5 py-0.5 rounded-full text-xs font-semibold ${
+                    product.active
+                      ? 'bg-green-500/10 text-green-600'
                       : 'bg-gray-500/10 text-gray-600'
                   }`}>
-                    {product.isActive ? 'Active' : 'Inactive'}
+                    {product.active ? 'Active' : 'Inactive'}
                   </div>
                 </div>
-                
-                <h3 className="font-bold text-lg mb-1 group-hover:text-primary transition-colors">
+
+                <h3 className="font-bold text-sm leading-tight mb-0.5 group-hover:text-primary transition-colors">
                   {product.name}
                 </h3>
-                
-                <p className="text-xs sm:text-sm text-muted-foreground capitalize mb-1">
+
+                <p className="text-xs text-muted-foreground capitalize">
                   {product.category.replace('-', ' ')}
                 </p>
-                
-                {product.description && (
-                  <p className="text-xs sm:text-sm text-muted-foreground mt-2 line-clamp-2">
-                    {product.description}
-                  </p>
-                )}
-                
-                <div className="mt-4 pt-4 border-t flex items-center justify-between">
+
+                <div className="mt-3 pt-3 border-t flex items-center justify-between">
                   <div>
-                    <p className="text-xs text-muted-foreground">Starting from</p>
-                    <p className="text-xl sm:text-2xl font-bold text-primary">
-                      {currency} {parseFloat(product.basePrice).toLocaleString()}
-                    </p>
+                    {(() => {
+                      const spec = product.specifications as any
+                      const isArea = spec?.pricingMode === 'area_based'
+                      return (
+                        <>
+                          <p className="text-xs text-muted-foreground">
+                            {isArea ? `per ${spec?.unit === 'sqft' ? 'sq ft' : 'sq inch'}` : 'per piece'}
+                          </p>
+                          <p className="text-base font-bold text-primary">
+                            {currency} {parseFloat(product.basePrice).toFixed(2)}
+                          </p>
+                        </>
+                      )
+                    })()}
                   </div>
                   <div className="text-right">
-                    <p className="text-xs text-muted-foreground">Min Qty</p>
-                    <p className="font-semibold">{product.minimumQuantity}</p>
+                    <p className="text-xs text-muted-foreground">Min</p>
+                    <p className="text-sm font-semibold">{product.minimumQuantity}</p>
                   </div>
                 </div>
               </Card>

@@ -1,11 +1,12 @@
 import { db } from '@/lib/db'
-import { businesses, businessSettings, printMaterials } from '@/lib/db/schema'
+import { printMaterials } from '@/lib/db/schema'
 import { eq } from 'drizzle-orm'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import Image from 'next/image'
+import { getCachedBusiness, getCachedSettings, getCachedProducts } from '@/lib/cache'
 
 export default async function BusinessPage({
   params,
@@ -13,30 +14,14 @@ export default async function BusinessPage({
   params: Promise<{ businessId: string }>
 }) {
   const { businessId } = await params
-  
-  // Get business
-  const business = await db
-    .select()
-    .from(businesses)
-    .where(eq(businesses.id, businessId))
-    .then((rows) => rows[0])
 
-  if (!business) {
-    notFound()
-  }
+  const [business, settings, materials] = await Promise.all([
+    getCachedBusiness(businessId),
+    getCachedSettings(businessId),
+    getCachedProducts(businessId),
+  ])
 
-  // Get business settings
-  const settings = await db
-    .select()
-    .from(businessSettings)
-    .where(eq(businessSettings.businessId, businessId))
-    .then((rows) => rows[0])
-
-  // Get materials
-  const materials = await db
-    .select()
-    .from(printMaterials)
-    .where(eq(printMaterials.businessId, businessId))
+  if (!business) notFound()
 
   return (
     <div className="min-h-screen bg-background">
@@ -111,28 +96,25 @@ export default async function BusinessPage({
               Choose from our wide range of printing services
             </p>
           </div>
-          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
             {materials.slice(0, 6).map((material) => (
-              <Card key={material.id} className="group relative p-6 hover:shadow-2xl hover:shadow-primary/20 hover:scale-105 transition-all duration-300 border-2 hover:border-primary/50 overflow-hidden">
-                {/* Gradient background on hover */}
+              <Card key={material.id} className="group relative p-4 hover:shadow-xl hover:shadow-primary/20 hover:scale-105 transition-all duration-300 border-2 hover:border-primary/50 overflow-hidden">
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-accent/5 to-secondary/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
                 <div className="relative">
-                  <div className="aspect-square bg-gradient-to-br from-primary/20 via-accent/20 to-secondary/20 rounded-xl mb-4 flex items-center justify-center group-hover:scale-110 transition-transform shadow-inner">
-                    <span className="text-7xl group-hover:animate-bounce">🖨️</span>
+                  <div className="aspect-square bg-gradient-to-br from-primary/20 via-accent/20 to-secondary/20 rounded-lg mb-3 flex items-center justify-center group-hover:scale-110 transition-transform shadow-inner">
+                    <span className="text-4xl group-hover:animate-bounce">🖨️</span>
                   </div>
-                  <h4 className="font-bold text-xl mb-2 group-hover:text-primary transition-colors">{material.name}</h4>
-                  <p className="text-muted-foreground text-sm mb-4 line-clamp-2">
+                  <h4 className="font-bold text-sm mb-1 group-hover:text-primary transition-colors leading-tight">{material.name}</h4>
+                  <p className="text-muted-foreground text-xs mb-3 line-clamp-2">
                     {material.description}
                   </p>
-                  <div className="flex items-center justify-between pt-4 border-t border-primary/20">
-                    <div>
-                      <p className="text-xs text-muted-foreground">Starting from</p>
-                      <span className="text-2xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-                        {settings?.currency || 'GHC'} {material.basePrice}
-                      </span>
-                    </div>
-                    <Link href={`/${businessId}/order?material=${material.id}`}>
-                      <Button size="sm" className="shadow-lg hover:shadow-xl bg-gradient-to-r from-primary to-accent hover:scale-110 transition-all">
+                  <div className="pt-3 border-t border-primary/20">
+                    <p className="text-xs text-muted-foreground">From</p>
+                    <span className="text-base font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                      {settings?.currency || 'GHC'} {material.basePrice}
+                    </span>
+                    <Link href={`/${businessId}/order?material=${material.id}`} className="block mt-2">
+                      <Button size="sm" className="w-full text-xs h-8 bg-gradient-to-r from-primary to-accent">
                         Order Now →
                       </Button>
                     </Link>

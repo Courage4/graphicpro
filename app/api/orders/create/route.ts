@@ -14,6 +14,7 @@ export async function POST(req: NextRequest) {
       customerPhone,
       materialId,
       sizeId,
+      customSize,
       finishingIds = [],
       quantity,
       servicesSelected,
@@ -22,21 +23,12 @@ export async function POST(req: NextRequest) {
       deliveryAddress,
       artworkUrl,
       specialInstructions,
-      expressDelivery,
     } = body
 
     // Validate required fields
-    if (!businessId || !customerName || !customerEmail || !materialId || !sizeId || !quantity || !totalPrice) {
+    if (!businessId || !customerName || !customerEmail || !materialId || !quantity || !totalPrice) {
       return NextResponse.json(
         { error: 'Missing required fields' },
-        { status: 400 }
-      )
-    }
-
-    // Check if at least one service is selected
-    if (!servicesSelected || (!servicesSelected.design && !servicesSelected.print && !servicesSelected.cut)) {
-      return NextResponse.json(
-        { error: 'Please select at least one service' },
         { status: 400 }
       )
     }
@@ -91,6 +83,7 @@ export async function POST(req: NextRequest) {
         artworkUrl: artworkUrl || null,
         deliveryMethod: deliveryOption || 'pickup',
         deliveryAddress: deliveryAddress || null,
+        specialInstructions: customSize ? `Size: ${customSize.width}×${customSize.height} ${customSize.unit}` : null,
         paymentStatus: 'pending',
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -105,7 +98,7 @@ export async function POST(req: NextRequest) {
         id: orderItemId,
         orderId: order.id,
         materialId: materialId,
-        sizeId: sizeId,
+        sizeId: sizeId || null,
         quantity: quantity,
         unitPrice: (totalPrice / quantity).toFixed(2),
         subtotal: totalPrice.toString(),

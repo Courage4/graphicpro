@@ -27,14 +27,15 @@ export default function DashboardNav({
     { href: `/dashboard/${businessId}/settings`, label: 'Settings', icon: '⚙️' },
   ]
 
+  const [loggingOut, setLoggingOut] = useState(false)
+
   const handleLogout = async () => {
-    await authClient.signOut({
-      fetchOptions: {
-        onSuccess: () => {
-          window.location.href = '/sign-in'
-        },
-      },
-    })
+    setLoggingOut(true)
+    try {
+      await authClient.signOut()
+    } finally {
+      window.location.href = '/sign-in?logout=1'
+    }
   }
 
   const closeMobileMenu = () => {
@@ -92,8 +93,8 @@ export default function DashboardNav({
 
           {/* Desktop Logout Button */}
           <div className="hidden md:block">
-            <Button variant="outline" onClick={handleLogout} size="sm">
-              Logout
+            <Button variant="outline" onClick={handleLogout} size="sm" disabled={loggingOut}>
+              {loggingOut ? 'Logging out...' : 'Logout'}
             </Button>
           </div>
 
@@ -176,17 +177,14 @@ export default function DashboardNav({
               )
             })}
             
-            {/* Mobile Logout Button */}
             <div className="pt-2 mt-2 border-t border-border">
-              <Button 
-                variant="outline" 
-                onClick={() => {
-                  closeMobileMenu()
-                  handleLogout()
-                }} 
+              <Button
+                variant="outline"
+                onClick={() => { closeMobileMenu(); handleLogout() }}
                 className="w-full"
+                disabled={loggingOut}
               >
-                Logout
+                {loggingOut ? 'Logging out...' : 'Logout'}
               </Button>
             </div>
           </div>

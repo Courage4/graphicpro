@@ -2,9 +2,7 @@ import { auth } from '@/lib/auth'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import DashboardNav from '@/components/dashboard-nav'
-import { db } from '@/lib/db'
-import { businesses, businessSettings } from '@/lib/db/schema'
-import { eq } from 'drizzle-orm'
+import { getCachedBusiness, getCachedSettings } from '@/lib/cache'
 
 export default async function DashboardLayout({
   children,
@@ -20,18 +18,10 @@ export default async function DashboardLayout({
 
   const { businessId } = await params
 
-  // Fetch business and settings for logo
-  const business = await db
-    .select()
-    .from(businesses)
-    .where(eq(businesses.id, businessId))
-    .then((rows) => rows[0])
-
-  const settings = await db
-    .select()
-    .from(businessSettings)
-    .where(eq(businessSettings.businessId, businessId))
-    .then((rows) => rows[0])
+  const [business, settings] = await Promise.all([
+    getCachedBusiness(businessId),
+    getCachedSettings(businessId),
+  ])
 
   return (
     <div className="min-h-screen bg-background">
