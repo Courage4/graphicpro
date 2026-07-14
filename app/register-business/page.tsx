@@ -12,12 +12,12 @@ const SUBSCRIPTION_PLANS = [
   {
     id: 'starter',
     name: 'Starter',
-    price: 'GHC 5,000',
+    price: 'GHC 0',
     period: '/month',
     features: [
-      'Up to 3 staff members',
-      '50 orders per month',
-      '5GB storage',
+      'Up to 1 staff members',
+      '10 orders per month',
+      '0.2GB storage',
       'Basic analytics',
       'Email support',
     ],
@@ -25,7 +25,7 @@ const SUBSCRIPTION_PLANS = [
   {
     id: 'professional',
     name: 'Professional',
-    price: 'GHC 15,000',
+    price: 'GHC 99.99',
     period: '/month',
     popular: true,
     features: [
@@ -40,7 +40,7 @@ const SUBSCRIPTION_PLANS = [
   {
     id: 'business',
     name: 'Business',
-    price: 'GHC 30,000',
+    price: 'GHC 300',
     period: '/month',
     features: [
       'Unlimited staff',

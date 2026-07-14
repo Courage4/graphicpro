@@ -1,0 +1,149 @@
+import Link from 'next/link'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import Image from 'next/image'
+import { getCachedBusiness, getCachedSettings, getCachedProducts } from '@/lib/cache'
+import { notFound } from 'next/navigation'
+
+export default async function StorePageContent({ businessId }: { businessId: string }) {
+  const [business, settings, materials] = await Promise.all([
+    getCachedBusiness(businessId),
+    getCachedSettings(businessId),
+    getCachedProducts(businessId),
+  ])
+
+  if (!business) notFound()
+
+  return (
+    <div className="min-h-screen bg-background">
+      <nav className="border-b border-border bg-card sticky top-0 z-50">
+        <div className="mx-auto max-w-7xl px-4 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            {settings?.logoUrl ? (
+              <Image src={settings.logoUrl} alt={business.name} width={40} height={40} className="rounded" />
+            ) : (
+              <div className="w-10 h-10 rounded bg-primary flex items-center justify-center text-primary-foreground font-bold">
+                {business.name[0]}
+              </div>
+            )}
+            <h1 className="text-2xl font-bold">{business.name}</h1>
+          </div>
+          <div className="space-x-4">
+            <Link href={`/${businessId}/track`}><Button variant="ghost">Track Order</Button></Link>
+            <Link href={`/${businessId}/order`}><Button>Place Order</Button></Link>
+          </div>
+        </div>
+      </nav>
+
+      <section className="relative bg-gradient-to-br from-primary/10 via-secondary/5 to-accent/10 py-24 overflow-hidden">
+        <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-5"></div>
+        <div className="absolute top-20 left-20 w-72 h-72 bg-primary/20 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute bottom-20 right-20 w-96 h-96 bg-secondary/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
+        <div className="relative mx-auto max-w-7xl px-4 text-center">
+          <div className="inline-block mb-6 px-6 py-2 bg-gradient-to-r from-primary/20 via-accent/20 to-secondary/20 backdrop-blur-sm border border-primary/30 text-primary rounded-full text-sm font-semibold shadow-lg">
+            ✨ Professional Quality • ⚡ Fast Turnaround • 🚚 Delivery Available
+          </div>
+          <h2 className="text-6xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-primary via-accent to-secondary bg-clip-text text-transparent animate-gradient">
+            Professional Printing Services
+          </h2>
+          <p className="text-xl text-muted-foreground mb-10 max-w-2xl mx-auto leading-relaxed">
+            {business.description || 'High-quality printing for all your business needs. From business cards to banners, we deliver excellence.'}
+          </p>
+          <div className="flex gap-4 justify-center flex-wrap">
+            <Link href={`/${businessId}/order`}>
+              <Button size="lg" className="px-10 h-14 text-lg shadow-xl hover:shadow-2xl transition-all bg-gradient-to-r from-primary to-accent hover:scale-105">
+                Start Your Order →
+              </Button>
+            </Link>
+            <Link href={`/${businessId}/products`}>
+              <Button size="lg" variant="outline" className="px-10 h-14 text-lg border-2 border-primary/50 hover:bg-primary/10 hover:border-primary transition-all">
+                Browse Products
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-20">
+        <div className="mx-auto max-w-7xl px-4">
+          <div className="text-center mb-12">
+            <h3 className="text-4xl font-bold mb-4">Our Products</h3>
+            <p className="text-muted-foreground text-lg">Choose from our wide range of printing services</p>
+          </div>
+          <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
+            {materials.slice(0, 6).map((material) => (
+              <Card key={material.id} className="group relative p-4 hover:shadow-xl hover:shadow-primary/20 hover:scale-105 transition-all duration-300 border-2 hover:border-primary/50 overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-accent/5 to-secondary/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                <div className="relative">
+                  <div className="aspect-square bg-gradient-to-br from-primary/20 via-accent/20 to-secondary/20 rounded-lg mb-3 flex items-center justify-center group-hover:scale-110 transition-transform shadow-inner">
+                    <span className="text-4xl group-hover:animate-bounce">🖨️</span>
+                  </div>
+                  <h4 className="font-bold text-sm mb-1 group-hover:text-primary transition-colors leading-tight">{material.name}</h4>
+                  <p className="text-muted-foreground text-xs mb-3 line-clamp-2">{material.description}</p>
+                  <div className="pt-3 border-t border-primary/20">
+                    <p className="text-xs text-muted-foreground">From</p>
+                    <span className="text-base font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                      {settings?.currency || 'GHC'} {material.basePrice}
+                    </span>
+                    <Link href={`/${businessId}/order?material=${material.id}`} className="block mt-2">
+                      <Button size="sm" className="w-full text-xs h-8 bg-gradient-to-r from-primary to-accent">Order Now →</Button>
+                    </Link>
+                  </div>
+                </div>
+              </Card>
+            ))}
+          </div>
+          <div className="text-center mt-12">
+            <Link href={`/${businessId}/products`}>
+              <Button variant="outline" size="lg" className="px-8">View All Products</Button>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="relative py-20 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-accent/5 to-secondary/5"></div>
+        <div className="relative mx-auto max-w-7xl px-4">
+          <h3 className="text-4xl font-bold text-center mb-12 bg-gradient-to-r from-primary via-accent to-secondary bg-clip-text text-transparent">Why Choose Us</h3>
+          <div className="grid gap-8 md:grid-cols-3">
+            {[
+              { icon: '⚡', title: 'Fast Turnaround', desc: 'Express service available for urgent orders', color: 'primary' },
+              { icon: '✨', title: 'Premium Quality', desc: 'Professional printing with attention to detail', color: 'accent' },
+              { icon: '🚚', title: 'Delivery Available', desc: 'We deliver to your doorstep', color: 'secondary' },
+            ].map((f) => (
+              <div key={f.title} className={`group text-center p-8 rounded-2xl bg-card/50 backdrop-blur-sm border border-${f.color}/20 hover:border-${f.color}/50 hover:shadow-xl transition-all hover:scale-105`}>
+                <div className="text-5xl mb-4 group-hover:animate-bounce">{f.icon}</div>
+                <h4 className={`font-semibold text-lg mb-2 group-hover:text-${f.color} transition-colors`}>{f.title}</h4>
+                <p className="text-muted-foreground text-sm">{f.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="py-16">
+        <div className="mx-auto max-w-7xl px-4 text-center">
+          <h3 className="text-3xl font-bold mb-8">Get in Touch</h3>
+          <div className="grid gap-8 md:grid-cols-3 max-w-3xl mx-auto">
+            {business.phone && (
+              <div><div className="text-2xl mb-2">📞</div><p className="font-semibold mb-1">Phone</p><p className="text-muted-foreground">{business.phone}</p></div>
+            )}
+            {business.email && (
+              <div><div className="text-2xl mb-2">📧</div><p className="font-semibold mb-1">Email</p><p className="text-muted-foreground">{business.email}</p></div>
+            )}
+            {(business.city || business.state) && (
+              <div><div className="text-2xl mb-2">📍</div><p className="font-semibold mb-1">Location</p><p className="text-muted-foreground">{business.city}{business.city && business.state && ', '}{business.state}</p></div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <footer className="border-t border-border bg-card py-8">
+        <div className="mx-auto max-w-7xl px-4 text-center text-muted-foreground">
+          <p>© 2024 {business.name}. All rights reserved.</p>
+          <p className="text-sm mt-2">Powered by GraphicPro</p>
+        </div>
+      </footer>
+    </div>
+  )
+}

@@ -26,27 +26,9 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
 
     try {
       if (isSignUp) {
-        // Sign up the user
-        const signUpResult = await authClient.signUp.email({ 
-          email, 
-          password, 
-          name,
-        })
-
+        const signUpResult = await authClient.signUp.email({ email, password, name })
         if (signUpResult.error) {
           setError(signUpResult.error.message ?? 'Sign up failed')
-          setLoading(false)
-          return
-        }
-
-        // Now sign in the user
-        const signInResult = await authClient.signIn.email({ 
-          email, 
-          password,
-        })
-
-        if (signInResult.error) {
-          setError('Account created. Please sign in.')
           setLoading(false)
           return
         }

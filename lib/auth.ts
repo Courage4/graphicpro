@@ -19,8 +19,8 @@ export const auth = betterAuth({
   baseURL,
   emailAndPassword: {
     enabled: true,
-    autoSignIn: false,
-    requireEmailVerification: false, // Disable email verification
+    autoSignIn: true,
+    requireEmailVerification: false,
   },
   socialProviders: {
     google: {

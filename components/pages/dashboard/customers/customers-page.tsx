@@ -1,0 +1,62 @@
+import { db } from '@/lib/db'
+import { customers } from '@/lib/db/schema'
+import { eq } from 'drizzle-orm'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import Link from 'next/link'
+import { getCachedSettings } from '@/lib/cache'
+
+export default async function CustomersPageContent({ businessId }: { businessId: string }) {
+  const [customerRows, settings] = await Promise.all([
+    db.select().from(customers).where(eq(customers.businessId, businessId)),
+    getCachedSettings(businessId),
+  ])
+
+  const currency = settings?.currency || 'GHS'
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold">Customers</h1>
+          <p className="text-muted-foreground mt-2">Manage your customer database</p>
+        </div>
+        <Link href={`/dashboard/${businessId}/customers/new`}>
+          <Button>Add Customer</Button>
+        </Link>
+      </div>
+
+      {customerRows.length === 0 ? (
+        <Card className="p-12 text-center">
+          <p className="text-muted-foreground mb-4">No customers yet</p>
+          <Link href={`/dashboard/${businessId}/customers/new`}>
+            <Button>Add Your First Customer</Button>
+          </Link>
+        </Card>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead>
+              <tr className="border-b border-border">
+                <th className="text-left py-3 px-4 font-semibold">Name</th>
+                <th className="text-left py-3 px-4 font-semibold">Email</th>
+                <th className="text-left py-3 px-4 font-semibold">Company</th>
+                <th className="text-left py-3 px-4 font-semibold">Phone</th>
+              </tr>
+            </thead>
+            <tbody>
+              {customerRows.map((customer) => (
+                <tr key={customer.id} className="border-b border-border hover:bg-muted/50">
+                  <td className="py-3 px-4 font-medium">{customer.name}</td>
+                  <td className="py-3 px-4">{customer.email}</td>
+                  <td className="py-3 px-4">{customer.company || '-'}</td>
+                  <td className="py-3 px-4">{customer.phone || '-'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  )
+}
