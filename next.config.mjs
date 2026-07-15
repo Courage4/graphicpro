@@ -29,8 +29,8 @@ const nextConfig = {
         ],
       },
       {
-        // Cache public store pages for 60s, revalidate in background
-        source: '/:businessId',
+        // Cache public store pages for 60s — exclude api routes
+        source: '/:businessId((?!api)[^/]+)',
         headers: [
           { key: 'Cache-Control', value: 'public, s-maxage=60, stale-while-revalidate=300' },
         ],
